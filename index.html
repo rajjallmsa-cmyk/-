@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة الأوكي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 3em;
+            margin-bottom: 10px;
+            color: #e94560;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #a0a0a0;
+            margin-bottom: 30px;
+        }
+
+        .setup-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #e94560;
+        }
+
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .player-chip {
+            background: rgba(233, 69, 96, 0.2);
+            border: 2px solid #e94560;
+            color: #fff;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            font-size: 0.95em;
+        }
+
+        .player-chip:hover {
+            background: rgba(233, 69, 96, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .player-chip.selected {
+            background: #e94560;
+            box-shadow: 0 0 15px rgba(233, 69, 96, 0.5);
+        }
+
+        .custom-player {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .custom-player input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 1em;
+        }
+
+        .custom-player input::placeholder {
+            color: #888;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #e94560;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #ff6b6b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .btn-success {
+            background: #0f3460;
+            color: #fff;
+            border: 2px solid #e94560;
+        }
+
+        .btn-success:hover {
+            background: #e94560;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: #c0392b;
+            color: #fff;
+        }
+
+        .btn-minus {
+            background: #8e44ad;
+            color: #fff;
+            font-size: 0.85em;
+            padding: 8px 15px;
+        }
+
+        .btn-minus:hover {
+            background: #9b59b6;
+        }
+
+        .game-board {
+            display: none;
+        }
+
+        .round-indicator {
+            text-align: center;
+            font-size: 2em;
+            margin-bottom: 20px;
+            color: #e94560;
+        }
+
+        .players-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .player-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 20px;
+            border: 2px solid rgba(255,255,255,0.1);
+            transition: all 0.3s;
+        }
+
+        .player-card:hover {
+            border-color: #e94560;
+            transform: translateY(-5px);
+        }
+
+        .player-card.winner {
+            border-color: #f1c40f;
+            box-shadow: 0 0 30px rgba(241, 196, 15, 0.3);
+        }
+
+        .player-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .total-score {
+            text-align: center;
+            font-size: 3em;
+            font-weight: bold;
+            color: #e94560;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .rounds-history {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .rounds-title {
+            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .rounds-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .round-badge {
+            background: rgba(255,255,255,0.1);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        .round-badge.positive {
+            color: #2ecc71;
+        }
+
+        .round-badge.negative {
+            color: #e74c3c;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .score-input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .winner-announcement {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border: 3px solid #f1c40f;
+            border-radius: 30px;
+            padding: 40px;
+            text-align: center;
+            z-index: 1000;
+            box-shadow: 0 0 50px rgba(241, 196, 15, 0.5);
+            animation: popIn 0.5s ease-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            80% { transform: translate(-50%, -50%) scale(1.1); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .winner-announcement h2 {
+            color: #f1c40f;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .winner-name {
+            font-size: 3em;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 999;
+        }
+
+        .history-log {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            color: #aaa;
+        }
+
+        .reset-btn {
+            background: #e74c3c;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2em; }
+            .players-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 حاسبة الأوكي</h1>
+        <p class="subtitle">الفائز هو صاحب أقل رقم بعد 5 جولات</p>
+
+        <!-- Setup Section -->
+        <div id="setupSection" class="setup-section">
+            <div class="section-title">👥 اختر اللاعبين (4 لاعبين)</div>
+            <div class="players-grid" id="playersGrid">
+                <div class="player-chip" onclick="togglePlayer(this, 'أبو صالح')">أبو صالح</div>
+                <div class="player-chip" onclick="togglePlayer(this, 'أبو عابد')">أبو عابد</div>
+                <div class="player-chip" onclick="togglePlayer(this, 'جفال')">جفال</div>
+                <div class="player-chip" onclick="togglePlayer(this, 'العباد')">العباد</div>
+                <div class="player-chip" onclick="togglePlayer(this, 'أحمد سعيد')">أحمد سعيد</div>
+                <div class="player-chip" onclick="togglePlayer(this, 'أبو زين')">أبو زين</div>
+                <div class="player-chip" onclick="togglePlayer(this, 'حسون')">حسون</div>
+                <div class="player-chip" onclick="togglePlayer(this, 'الهمر')">الهمر</div>
+                <div class="player-chip" onclick="togglePlayer(this, 'أبو الياس')">أبو الياس</div>
+            </div>
+            
+            <div class="section-title">➕ أضف لاعب جديد</div>
+            <div class="custom-player">
+                <input type="text" id="newPlayerName" placeholder="اسم اللاعب الجديد">
+                <button class="btn btn-primary" onclick="addCustomPlayer()">إضافة</button>
+            </div>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-success" onclick="startGame()" id="startBtn" disabled>ابدأ اللعبة</button>
+            </div>
+        </div>
+
+        <!-- Game Board -->
+        <div id="gameBoard" class="game-board">
+            <div class="round-indicator" id="roundIndicator">الجولة الأولى</div>
+            
+            <div class="players-container" id="playersContainer"></div>
+
+            <div class="controls">
+                <button class="btn btn-primary" onclick="submitRound()">✅ تأكيد الجولة</button>
+                <button class="btn btn-warning" onclick="undoLastRound()">↩️ تراجع</button>
+                <button class="btn btn-danger" onclick="resetGame()">🔄 لعبة جديدة</button>
+            </div>
+
+            <div class="history-log" id="historyLog">
+                <div class="section-title">📜 سجل الجولات</div>
+                <div id="historyContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Winner Modal -->
+    <div class="overlay" id="overlay"></div>
+    <div class="winner-announcement" id="winnerModal">
+        <h2>🏆 الفائز</h2>
+        <div class="winner-name" id="winnerName"></div>
+        <p id="winnerScore"></p>
+        <button class="btn btn-primary" onclick="closeWinnerModal()">حسناً</button>
+    </div>
+
+    <script>
+        let selectedPlayers = [];
+        let players = [];
+        let currentRound = 1;
+        let history = [];
+        const maxRounds = 5;
+
+        function togglePlayer(element, name) {
+            if (element.classList.contains('selected')) {
+                element.classList.remove('selected');
+                selectedPlayers = selectedPlayers.filter(p => p !== name);
+            } else {
+                if (selectedPlayers.length >= 4) {
+                    alert('يمكن اختيار 4 لاعبين فقط!');
+                    return;
+                }
+                element.classList.add('selected');
+                selectedPlayers.push(name);
+            }
+            document.getElementById('startBtn').disabled = selectedPlayers.length !== 4;
+        }
+
+        function addCustomPlayer() {
+            const input = document.getElementById('newPlayerName');
+            const name = input.value.trim();
+            
+            if (!name) {
+                alert('الرجاء إدخال اسم اللاعب');
+                return;
+            }
+            
+            if (selectedPlayers.includes(name)) {
+                alert('هذا اللاعب موجود بالفعل!');
+                return;
+            }
+
+            const grid = document.getElementById('playersGrid');
+            const chip = document.createElement('div');
+            chip.className = 'player-chip selected';
+            chip.textContent = name;
+            chip.onclick = function() { togglePlayer(this, name); };
+            grid.appendChild(chip);
+            
+            selectedPlayers.push(name);
+            input.value = '';
+            document.getElementById('startBtn').disabled = false;
+        }
+
+        function startGame() {
+            if (selectedPlayers.length !== 4) {
+                alert('الرجاء اختيار 4 لاعبين');
+                return;
+            }
+
+            players = selectedPlayers.map(name => ({
+                name: name,
+                scores: [],
+                total: 0
+            }));
+
+            document.getElementById('setupSection').style.display = 'none';
+            document.getElementById('gameBoard').style.display = 'block';
+            renderPlayers();
+        }
+
+        function renderPlayers() {
+            const container = document.getElementById('playersContainer');
+            container.innerHTML = '';
+
+            players.forEach((player, index) => {
+                const card = document.createElement('div');
+                card.className = 'player-card';
+                card.id = `player-${index}`;
+                
+                const roundsHtml = player.scores.map((score, i) => 
+                    `<span class="round-badge ${score >= 0 ? 'positive' : 'negative'}">
+                        ج${i+1}: ${score > 0 ? '+' : ''}${score}
+                    </span>`
+                ).join('');
+
+                card.innerHTML = `
+                    <div class="player-name">${player.name}</div>
+                    <div class="total-score">${player.total}</div>
+                    <div class="rounds-history">
+                        <div class="rounds-title">الجولات السابقة</div>
+                        <div class="rounds-list">
+                            ${roundsHtml || '<span style="color: #666;">لا توجد جولات بعد</span>'}
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input type="number" class="score-input" id="input-${index}" 
+                               placeholder="النقاط" step="1">
+                        <button class="btn btn-minus" onclick="applyMinus(${index})">
+                            الماينص (-10)
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+
+            updateRoundIndicator();
+        }
+
+        function updateRoundIndicator() {
+            const rounds = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة'];
+            document.getElementById('roundIndicator').textContent = 
+                currentRound <= 5 ? `الجولة ${rounds[currentRound - 1]}` : 'انتهت اللعبة';
+        }
+
+        function applyMinus(index) {
+            const input = document.getElementById(`input-${index}`);
+            input.value = -10;
+        }
+
+        function submitRound() {
+            if (currentRound > maxRounds) {
+                alert('انتهت اللعبة بالفعل!');
+                return;
+            }
+
+            const roundScores = [];
+            let allFilled = true;
+
+            for (let i = 0; i < 4; i++) {
+                const input = document.getElementById(`input-${i}`);
+                const value = input.value.trim();
+                
+                if (value === '') {
+                    allFilled = false;
+                    break;
+                }
+                
+                const score = parseInt(value);
+                if (isNaN(score)) {
+                    alert(`قيمة غير صالحة للاعب ${players[i].name}`);
+                    return;
+                }
+                
+                roundScores.push(score);
+            }
+
+            if (!allFilled) {
+                alert('الرجاء إدخال نتيجة جميع اللاعبين');
+                return;
+            }
+
+            // Save to history for undo
+            history.push({
+                round: currentRound,
+                scores: roundScores,
+                previousTotals: players.map(p => p.total),
+                previousScores: players.map(p => [...p.scores])
+            });
+
+            // Apply scores
+            players.forEach((player, index) => {
+                player.scores.push(roundScores[index]);
+                player.total += roundScores[index];
+            });
+
+            // Add to history log
+            addToHistoryLog(currentRound, roundScores);
+
+            // Clear inputs
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`input-${i}`).value = '';
+            }
+
+            currentRound++;
+            renderPlayers();
+
+            if (currentRound > maxRounds) {
+                setTimeout(showWinner, 500);
+            }
+        }
+
+        function addToHistoryLog(round, scores) {
+            const content = document.getElementById('historyContent');
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            
+            const scoresText = scores.map((s, i) => `${players[i].name}: ${s > 0 ? '+' : ''}${s}`).join(' | ');
+            item.textContent = `الجولة ${round}: ${scoresText}`;
+            content.prepend(item);
+        }
+
+        function undoLastRound() {
+            if (history.length === 0) {
+                alert('لا يوجد جولات للتراجع عنها!');
+                return;
+            }
+
+            const lastRound = history.pop();
+            currentRound = lastRound.round;
+            
+            players.forEach((player, index) => {
+                player.scores = lastRound.previousScores[index];
+                player.total = lastRound.previousTotals[index];
+            });
+
+            // Remove from history log
+            const content = document.getElementById('historyContent');
+            if (content.firstChild) {
+                content.removeChild(content.firstChild);
+            }
+
+            renderPlayers();
+            alert(`تم التراجع عن الجولة ${currentRound}`);
+        }
+
+        function showWinner() {
+            const sorted = [...players].sort((a, b) => a.total - b.total);
+            const winner = sorted[0];
+            
+            // Highlight winner card
+            const winnerIndex = players.findIndex(p => p.name === winner.name);
+            document.getElementById(`player-${winnerIndex}`).classList.add('winner');
+
+            document.getElementById('winnerName').textContent = winner.name;
+            document.getElementById('winnerScore').textContent = `المجموع: ${winner.total} نقطة`;
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById('winnerModal').style.display = 'block';
+        }
+
+        function closeWinnerModal() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('winnerModal').style.display = 'none';
+        }
+
+        function resetGame() {
+            if (!confirm('هل أنت متأكد من بدء لعبة جديدة؟')) return;
+            
+            selectedPlayers = [];
+            players = [];
+            currentRound = 1;
+            history = [];
+            
+            document.getElementById('setupSection').style.display = 'block';
+            document.getElementById('gameBoard').style.display = 'none';
+            document.getElementById('historyContent').innerHTML = '';
+            
+            // Reset selections
+            document.querySelectorAll('.player-chip').forEach(chip => {
+                chip.classList.remove('selected');
+            });
+            document.getElementById('startBtn').disabled = true;
+        }
+
+        // Allow Enter key to submit
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && document.getElementById('gameBoard').style.display !== 'none') {
+                submitRound();
+            }
+        });
+    </script>
+</body>
+</html>
